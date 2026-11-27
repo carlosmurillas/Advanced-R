@@ -1,0 +1,525 @@
+---
+title: "Advance R review"
+format: html
+editor: visual
+---
+
+# Chapter 1
+
+## 1. Object types
+
+### 1.1 Vectors
+
+```{r}
+
+x <- c(2.3, -4.6, 5.7)
+str(x) # A numeric vector
+
+#Ltells you that the number is an integer
+x <- c(1L, 4L, 6L) 
+str(x)
+```
+
+### 1.2 Matrices and Indexing
+
+```{r}
+x <- matrix(1:6, nrow = 3, ncol = 2) # An integer matrix
+str(x)
+
+#generate 6 random numbers from 0 to 1
+x2 <- matrix(runif(6), nrow = 3, ncol = 2) # A numeric matrix
+str(x2)
+#Select columns and rows
+x[1,] # The first row of x
+x[,2] # The second column of x
+x[2,1] # The second row and the first column
+# Can add row names or column names if required
+colnames(x)
+colnames(x) <- c('one', 'two')
+colnames(x)
+x
+
+```
+
+### 1.3 Lists
+
+The list mixes different datatypes and lengths
+
+```{r}
+x <- list(p = 1L, q = runif(4), r = c(2 + 3i, 7 - 2i))
+x
+#This is a list with:
+#1. An int 1 a vector of 4 random numbers from 
+#2. A vector of random numbers from 0 to 1
+#3 a vector witch two imaginary numbers
+```
+
+### 1.4 Factors
+
+The correct way to represent nominal and/or ordinal variables (especially if they have more than two levels)
+
+```{r}
+x <- factor(rep(1:3, length = 12), labels = c('low', 'medium', 'high'))
+str(x)
+
+#we can change the tags
+# Change levels (assignment function)
+levels(x) <- c('small', 'medium', 'big')
+
+# Can make a difference with various plotting functions and some statistical models
+plot(x)
+```
+
+### 1.5 Data frames
+
+- **Atomic** objects (like vectors, matrices and factors) can only hold elements of a single type, such as all numbers or all text, and R converts mixed values to one common type.
+
+- **Non-atomic** (recursive) objects, like lists and data frames, can hold elements of different types and even other objects inside them, such as vectors or other lists.
+
+In a couple of different senses, data frames are really lists in disguise. First and foremost, they are non-atomic and allow for storing data of different types.
+
+```{r}
+x <- data.frame(a = 1:4,
+                col2 = runif(4),
+                z = factor(rep(1:2, 2),
+                           labels = c('no', 'yes')))
+str(x)
+x
+
+#we can do backticks
+x$a
+```
+
+## 2.Functions
+
+### 2.1 Functions
+
+```{r}
+#Most basic
+sq <- function(x) x^2
+sq(2)
+
+```
+
+```{r}
+#Multiple lines
+pow <- function(x, p) {
+  return(x^p)
+}
+pow(2, 2)
+#We can also defult the arguments
+pow <- function(x, p = 2) {
+  return(x^p)
+}
+pow(2)
+#we can store it in a variable
+y <- pow(3)
+y
+```
+
+```{r}
+# If returning multiple objects use a list
+pow <- function(x, p = 2) {
+  return(list(arguments = c(x, p), output = x^p))
+}
+pow(2)
+
+res <- pow(3, 3)
+#We can do this
+res$output     # 27
+res$arguments  # 3 3
+#Most funcrions are aromatilacally vectorised
+pow(1:3)
+pow(x = 1:3, p = 1:2) # Was that what you wanted?
+
+```
+
+### 2.2 Conditional evaluation
+
+```{r}
+x <- runif(1)
+if(x < 0.5) print('x < 0.5!')
+
+# Can have compound statements using & (and) and | (or)
+x <- runif(1)
+y <- runif(1)
+if((x + y < 1) | (x * y < 0.2)) {
+  print(x + y)
+  print(x * y)
+}
+# You can also easily store this in a variable
+y <- ifelse(x < 0.5, 2, 1) #if the condition is satisfied the first condition is printed  
+y
+```
+
+### 2.3 Iterative Evaluation
+
+It's important to know that the logical operators `&` and `|` are vectorised, while `&&` and `||` are not. The single versions will perform elementwise comparisons...
+
+```{r}
+x <- rpois(10, 10)
+x < 6 | x > 13
+#while the double versions will give an error if vectors of more than one element are used:
+x < 6 || x > 13
+#However, the longer form has its uses. It's evaluated left to right, and stops as soon as the result is determined.
+any(x < 6) || any(x > 13)
+#all states that every element on your list
+all(x < 6) && all(x > 0)
+
+```
+
+### 2.4 Iterative Evaluation
+
+```{r}
+for(i in 1:10) print(i)
+# Can expand with curly brackets
+for(i in 1:5) {
+  current <- i^2
+  cat('i^2 =', current, '\n')
+}
+# Can nest loops together
+for(i in 1:5) {
+  for (j in 1:5) {
+    cat('i =', i, 'j =', j, ', i * j = ', i * j, '\n')
+  }
+}
+```
+
+```{r}
+#We can also use while loops
+x <- 2
+while(x < 100) {
+  print(x)
+  x <- x * 2
+}
+#or repeat loops
+```
+
+## 3 Ploting
+
+```{r}
+prostate <- read.table('https://web.stanford.edu/~hastie/ElemStatLearn/datasets/prostate.data', header = TRUE)
+
+plot(prostate$age, prostate$lcavol)
+
+```
+
+Change the axis lables and add a title
+
+```{r}
+# Change the axis labels and add a title
+plot(prostate$age, prostate$lcavol,
+     xlab = 'Age',
+     ylab = '(Log) Cancer Volume',
+     main = 'Scatter plot')
+```
+
+```{r}
+# Use e.g. paste or paste0 to add in objects
+var_1 <- 'age'
+var_2 <- 'lcavol'
+plot(prostate[,var_1], prostate[,var_2],
+     xlab = var_1,
+     ylab = var_2,
+     main = paste('Scatter plot of', var_1, 'vs', var_2))
+```
+
+We can also change the colourisation and transform the plotting window itself, among other things:
+
+```{r}
+# Changing some options with par
+par_default <- par(no.readonly = TRUE)
+par(
+  mfrow=c(1, 2), # change layout,
+  mar = c(2, 2, 2, 2), # change margins,
+  las = 1 # change orientation of labels
+) # see ?par for more...
+
+plot(prostate[,var_1], prostate[,var_2])
+# Changing colours
+plot(prostate[,var_1], prostate[,var_2],
+     pch = 19, col = 'blue')
+```
+
+Other types of plots
+
+```{r}
+# Histograms
+hist(prostate$lweight)
+     
+     # Better bins:
+     hist(prostate$lweight, breaks = 30)
+     hist(prostate$lweight, breaks = seq(2, 5, by = 0.2))
+     
+# Bar plots
+table(prostate$gleason)
+```
+
+## 4. Regresion
+
+```{r}
+# Fit a simple regression model
+model_1 <-lm(lpsa ~ lcavol, data = prostate)
+summary(model_1)
+# Some of the useful things in it
+model_1$coefficients
+head(model_1$residuals)
+tail(model_1$fitted.values)
+# Can also directly plot but a bit confusing
+#plot(model_1)
+
+# Given the above though it's easy to plot the output
+plot(prostate$lcavol, prostate$lpsa)
+abline(model_1)
+
+```
+
+# Chapter 2 File Types
+
+```{r}
+#To see what is in our enviroment
+ls()
+#To completly clean the enviroment
+rm(list=ls())
+#Another useful command which shows the list of attached and loaded packages
+sessionInfo()
+
+```
+
+### Data in files
+
+```{r}
+# Read tables and csv
+prostate <- read.table("https://web.stanford.edu/~hastie/ElemStatLearn/datasets/prostate.data", header = TRUE)
+str(prostate)
+
+exam_grades <- read.csv('C:/Users/Keefe/MU/ST403/exam_grades.csv', header = TRUE)
+#Save an .RData object
+save(prostate, file = 'files/prostate.RData')
+# save(prostate, file = 'path/to/my_prostate_file.RData')
+#loads again the object
+load('files/prostate.RData')
+#You can also store egeneric R objects.
+model_1 <- lm(lpsa ~ lcavol, data = prostate)
+save(model_1, file= 'files/prostate_lm_model.RData')
+load('files/prostate_lm_model.RData')
+#Or multiple objects at the same time
+a <- 1
+b <- 2
+c <- 3
+save(a, b, c, file = "files/stuff.RData")
+(load("files/stuff.RData")) # extra parentheses is a nice trick to print the names while loaindg
+```
+
+Scan lets you input the data througth the terminal
+
+```{r}
+temp <- scan(n = 13)
+temp
+```
+
+Saving Plots
+
+```{r}
+pdf(file = 'files/my_plot.pdf', width = 8, height = 6)
+plot(prostate$lcavol, prostate$lpsa)
+dev.off()
+```
+
+# Chapter 3
+
+```{r}
+x <- c(5, 8, 6, 2, 6, 5, 5, 9, 4, 3)
+q <- quantile(x, c(.25, .75))
+q
+```
+
+# Chapter 4 Benchmarking and Profiling
+
+## 4.1 Benchmarking
+
+Mesures a function or expresion to compare versions of a function that does the same (speed).
+
+First we check the that the functions output the same
+
+```{r}
+mysd <- function(x) {
+  mx <- mean(x)
+  sqrt(sum((x - mx)^2)/(length(x) - 1))
+}
+
+mysd(x)
+
+x1 <- rnorm(1000)
+mysd(x1) - sd(x1)
+```
+
+```{r}
+#The output is strictly identical
+identical(mysd(x1), sd(x1))   # TRUE
+#some minor diferences (rounding)
+all.equal(mysd(x1), sd(x1))   # TRUE
+```
+
+We mesure how long does it takes to run:
+
+```{r}
+system.time(mysd(x1))
+system.time(v1 <- mysd(x1))   # if  you want to save it in a variable
+```
+
+- user: time in the CPU in R
+
+- system: time in the operating sistem
+
+- elapsed:real time
+
+microbenchmark() execute each expresion 100 times with a lot of precision
+
+```{r}
+slowsd <- function(x) {
+  var <- 0
+  for(i in 1:length(x)) {
+    var <- var + ((x[i] - mean(x))^2)/(length(x) - 1)
+  }
+  sqrt(var)
+}
+all.equal(sd(x1), slowsd(x1))
+```
+
+```{r}
+library(microbenchmark)
+micro_sd <- microbenchmark(mysd(x1), sd(x1), slowsd(x1))
+micro_sd
+```
+
+- min and max: minimal and maximal time
+
+- lq, uq first and third quartile, to see the variability
+
+- mean, median: typical time (median is better more robust)
+
+- neval:number of evaluations
+
+```{r}
+print(micro_sd, unit = "relative", order = "median")
+```
+
+This is a way of representing the different functions, the faster is 1 and the rest is expressed as "how many times more slow"
+
+## 4.2 Profiling
+
+profvis() executes the chunk of code that shos line for line how much time and how much memry it has consumed, with its relevant plot
+
+```{r}
+# Generate data
+times <- 4e5
+cols <- 150
+data <- as.data.frame(x=matrix(rnorm(times * cols, mean=5), ncol=cols))
+data <- cbind(id = paste0("id", seq_len(times)), data)
+data[1:5,1:5]
+```
+
+```{r}
+library(profvis)
+p <- profvis({
+  data1 <- data # Store in another variable for this run
+  
+  # Get column means
+  means <- apply(data1[,names(data1) != "id"], 2, mean)
+  
+  # Subtract mean from each column
+  for(i in seq_along(means)) {
+    data1[,names(data1) != "id"][,i] <- data1[,names(data1) != "id"][,i] - means[i]
+  }
+})
+p
+```
+
+Profiling reveals that most of the time is spent in `apply()`. Why? Because `apply()` is designed for matrices: it first converts the data frame into a matrix (`as.matrix()`) and then transposes it (`aperm()`). A lot of time and memory is spent transforming the data before any actual computation takes place.
+
+```{r}
+p <- profvis({
+  data1 <- data
+  means <- vapply(data1[,names(data1) != "id"], mean, numeric(1))
+  
+  for (i in seq_along(means)) {
+    data1[,names(data1) != "id"][,i] <- data1[,names(data1) != "id"][,i] - means[i]
+  }
+})
+p
+```
+
+# Chapter 5 Linear Algebra
+
+## 5.1 Matrix operations
+
+```{r}
+a  <- matrix(1:9, nrow = 3)                # create matrix 3x3 filled by columns
+a2 <- matrix(1:9, nrow = 3, byrow = TRUE)  # create matrix 3x3 filled by rows
+b  <- rbind(a, 1:3)                        # adds a row (cbind adds a column)
+nrow(b); ncol(b)                           # 4 rows, 3 columns
+t(b)                                       # transpose
+a
+a2
+```
+
+```{r}
+diag(1:4) #Matriz diagonal with 1,2,3,4 in the diagonal
+diag(4) #Identity matrix 4x4
+diag(2, 4)#Matrix 4x4 with 2 in the diagonal
+diag(a) #Extracts the diagonal from a
+```
+
+Matrix operations:
+
+- -, +,\* : Do calculations element by element
+
+- %\*%: Es the real matrix product (rows by columns)
+
+```{r}
+x <- matrix(1:3)
+y <- matrix(2:4)
+x
+y
+```
+
+```{r}
+#doesnet work
+x %*% y
+```
+
+```{r}
+crossprod(x, y) # t(x) %*% y
+tcrossprod(x, y) #x %*% t(y)
+crossprod(x) #t(x) %*% x
+```
+
+Inner product
+
+```{r}
+x <- 1:3
+y <- 2:4
+outer(x, y)
+outer(x, y, FUN = "^")  # same but with ^
+x %o% y                 # shortcut
+```
+
+You can create your own modules
+
+```{r}
+`%div%` <- function(x, y) x %% y == 0   # ¿x is divisible by y?
+10 %div% 3   # FALSE
+16 %div% 8   # TRUE
+```
+
+Determinants and inverse
+
+```{r}
+det(a)
+#solve Ax=b for x
+b <- c(2, 3, 1)
+
+x <- solve(a, b)
+x
+```
